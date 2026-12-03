@@ -13,8 +13,10 @@ public interface JobRepository extends JpaRepository<Job, Long> {
      * level, skill null nghĩa là không lọc.
      * skill so khớp theo chuỗi con (không phân biệt hoa thường) trong cột skills,
      * ví dụ skill=java khớp "Java,Spring Boot,SQL".
+     * Danh sách chỉ gồm tin đang mở (OPEN).
      */
-    @Query("select j from Job j where (:level is null or j.level = :level) "
+    @Query("select j from Job j where j.status = 'OPEN' "
+            + "and (:level is null or j.level = :level) "
             + "and (:skill is null or lower(j.skills) like lower(concat('%', :skill, '%')))")
     Page<Job> search(@Param("level") String level, @Param("skill") String skill, Pageable pageable);
 
