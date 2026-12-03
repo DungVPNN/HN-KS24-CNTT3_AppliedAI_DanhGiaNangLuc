@@ -38,4 +38,35 @@ public class ApplicationService {
         a.setAppliedAt(LocalDateTime.now().withNano(0));
         return ApplicationResponse.from(applicationRepository.save(a));
     }
+
+    /**
+     * Chuyển trạng thái hồ sơ theo đúng luồng:
+     * SUBMITTED -> REVIEWING | REJECTED, REVIEWING -> REJECTED | HIRED.
+     * Chuyển sang HIRED thì tin tuyển dụng của hồ sơ tự đóng (CLOSED).
+     */
+    public ApplicationResponse updateStatus(Long id, UpdateStatusRequest req) {
+        JobApplication a = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ id=" + id));
+        String current = a.getStatus();
+        String target = req.status();
+        if (!isAllowedTransition(current, target)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "INVALID_TRANSITION",
+                    "Không thể chuyển trạng thái từ " + current + " sang " + target);
+        }
+        a.setStatus(target);
+        if ("HIRED".equals(target)) {
+            a.getJob().setStatus("CLOSED");
+        }
+        return ApplicationResponse.from(applicationRepository.save(a));
+    }
+
+    private boolean isAllowedTransition(String current, String target) {
+        if ("SUBMITTED".equals(current)) {
+            return "REVIEWING".equals(target) || "REJECTED".equals(target);
+        }
+        if ("REVIEWING".equals(current)) {
+            return "REJECTED".equals(target) || "HIRED".equals(target);
+        }
+        return false;
+    }
 }
