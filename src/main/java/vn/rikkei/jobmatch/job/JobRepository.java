@@ -21,4 +21,6 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     Page<Job> search(@Param("level") String level, @Param("skill") String skill, Pageable pageable);
 
     List<Job> findByStatusOrderByIdAsc(String status);
+
+    long countByStatusAndLevel(String status, String level);
 }

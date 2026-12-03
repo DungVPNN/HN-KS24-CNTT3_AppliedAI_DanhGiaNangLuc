@@ -1,9 +1,11 @@
 package vn.rikkei.jobmatch.job;
 
+import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.rikkei.jobmatch.application.ApplicationRepository;
 import vn.rikkei.jobmatch.common.BadRequestException;
 import vn.rikkei.jobmatch.common.PageResponse;
 import vn.rikkei.jobmatch.common.ResourceNotFoundException;
@@ -12,10 +14,14 @@ import vn.rikkei.jobmatch.common.ResourceNotFoundException;
 @Transactional(readOnly = true)
 public class JobService {
 
-    private final JobRepository jobRepository;
+    private static final List<String> LEVELS = List.of("INTERN", "FRESHER", "JUNIOR", "MIDDLE");
 
-    public JobService(JobRepository jobRepository) {
+    private final JobRepository jobRepository;
+    private final ApplicationRepository applicationRepository;
+
+    public JobService(JobRepository jobRepository, ApplicationRepository applicationRepository) {
         this.jobRepository = jobRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     public PageResponse<JobResponse> search(String level, String skill, int page, int size) {
@@ -31,5 +37,16 @@ public class JobService {
     public JobResponse getById(Long id) {
         return jobRepository.findById(id).map(JobResponse::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng id=" + id));
+    }
+
+    /** openJobs: tin OPEN của cấp độ; applications: mọi hồ sơ của các tin thuộc cấp độ. */
+    public StatsResponse stats() {
+        List<StatsResponse.LevelStat> byLevel = LEVELS.stream()
+                .map(level -> new StatsResponse.LevelStat(
+                        level,
+                        jobRepository.countByStatusAndLevel("OPEN", level),
+                        applicationRepository.countByJobLevel(level)))
+                .toList();
+        return new StatsResponse(byLevel);
     }
 }
