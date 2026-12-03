@@ -2,8 +2,8 @@
 
 Họ tên:
 Mã sinh viên:
-Lớp:
-Repository:
+Lớp: HN-KS24-CNTT3
+Repository: https://github.com/DungVPNN/HN-KS24-CNTT3_AppliedAI_DanhGiaNangLuc
 Công cụ AI đã dùng (ví dụ ChatGPT, Gemini, Claude, Copilot): AI coding agent (DeepSeek) chạy trong IDE/terminal
 
 ## 1. Nhật ký dùng AI (Mục 4.4 – tối thiểu 5 dòng, mỗi dòng đủ 4 cột)
