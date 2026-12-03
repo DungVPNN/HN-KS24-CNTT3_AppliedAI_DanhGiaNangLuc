@@ -1,9 +1,12 @@
 package vn.rikkei.jobmatch.application;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.rikkei.jobmatch.common.BadRequestException;
 import vn.rikkei.jobmatch.common.BusinessException;
 import vn.rikkei.jobmatch.common.ResourceNotFoundException;
 import vn.rikkei.jobmatch.job.Job;
@@ -58,6 +61,26 @@ public class ApplicationService {
             a.getJob().setStatus("CLOSED");
         }
         return ApplicationResponse.from(applicationRepository.save(a));
+    }
+
+    private static final Set<String> APPLICATION_STATUSES =
+            Set.of("SUBMITTED", "REVIEWING", "REJECTED", "HIRED");
+
+    /** Hồ sơ của một tin, theo appliedAt tăng dần (bằng nhau thì id), lọc status nếu có. */
+    public List<ApplicationResponse> listByJob(Long jobId, String status) {
+        jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin tuyển dụng id=" + jobId));
+        List<JobApplication> apps;
+        if (status == null || status.isBlank()) {
+            apps = applicationRepository.findByJobIdOrderByAppliedAtAscIdAsc(jobId);
+        } else {
+            String st = status.trim().toUpperCase();
+            if (!APPLICATION_STATUSES.contains(st)) {
+                throw new BadRequestException("status không hợp lệ: " + status);
+            }
+            apps = applicationRepository.findByJobIdAndStatusOrderByAppliedAtAscIdAsc(jobId, st);
+        }
+        return apps.stream().map(ApplicationResponse::from).toList();
     }
 
     private boolean isAllowedTransition(String current, String target) {

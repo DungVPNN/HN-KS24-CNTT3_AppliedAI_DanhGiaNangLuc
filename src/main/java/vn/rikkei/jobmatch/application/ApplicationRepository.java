@@ -8,4 +8,6 @@ public interface ApplicationRepository extends JpaRepository<JobApplication, Lon
     boolean existsByJobIdAndCandidateEmailIgnoreCase(Long jobId, String candidateEmail);
 
     List<JobApplication> findByJobIdOrderByAppliedAtAscIdAsc(Long jobId);
+
+    List<JobApplication> findByJobIdAndStatusOrderByAppliedAtAscIdAsc(Long jobId, String status);
 }
